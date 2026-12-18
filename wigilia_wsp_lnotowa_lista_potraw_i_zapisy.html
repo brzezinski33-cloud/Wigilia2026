@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wigilia wspólnotowa – lista potraw i zapisy</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              DEFAULT: '#1B4332',
+              light: '#2D6A4F',
+              dark: '#0F2A1F'
+            },
+            gold: {
+              DEFAULT: '#C9A227',
+              light: '#E9C46A',
+              soft: '#FBF5E1'
+            },
+            cream: {
+              DEFAULT: '#FAF9F6',
+              dark: '#F1EEE6'
+            },
+            cranberry: {
+              DEFAULT: '#9B2226',
+              light: '#AE2012',
+              soft: '#FDF2F2'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: #FAF9F6;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(201, 162, 39, 0.08) 0%, transparent 35%),
+        radial-gradient(circle at 85% 90%, rgba(27, 67, 50, 0.07) 0%, transparent 35%);
+      color: #1F2937;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(201, 162, 39, 0.22);
+      box-shadow: 0 10px 30px -12px rgba(27, 67, 50, 0.12);
+    }
+    .hero-pattern {
+      background: linear-gradient(135deg, #1B4332 0%, #143326 60%, #0F2A1F 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-pattern::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(201, 162, 39, 0.2) 1px, transparent 1px);
+      background-size: 24px 24px;
+      opacity: 0.35;
+      pointer-events: none;
+    }
+    .toast-enter {
+      animation: slideUp 0.28s ease-out forwards;
+    }
+    @keyframes slideUp {
+      from { transform: translate(-50%, 16px); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-gold/30 selection:text-forest-dark">
+
+  <!-- NAGŁÓWEK / HERO -->
+  <header class="hero-pattern text-white shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 relative z-10">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-gold/40 text-gold-light text-xs sm:text-sm font-medium mb-4">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span>21 grudnia 2026 r. &bull; ok. 40 osób</span>
+          </div>
+          <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white leading-tight">
+            Wigilia wspólnotowa – lista potraw i zapisy
+          </h1>
+          <p class="mt-3 text-emerald-100/90 text-sm sm:text-base leading-relaxed">
+            Wspólny stół tworzymy razem! Wpisz swoje imię i nazwisko oraz potrawę, ciasto lub napój, który przyniesiesz. Lista aktualizuje się na żywo dla wszystkich uczestników.
+          </p>
+
+          <!-- Przyciski akcji w nagłówku -->
+          <div class="mt-6 flex flex-wrap gap-3">
+            <button id="copyLinkBtn" type="button"
+              class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-gold hover:bg-gold-light text-forest-dark font-semibold text-sm transition shadow-md active:scale-[0.98]">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span>Kopiuj link do udostępnienia</span>
+            </button>
+            <button id="exportCsvBtn" type="button"
+              class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-medium text-sm transition active:scale-[0.98]">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Eksportuj listę do CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Karta podsumowania / Licznik -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-3 lg:w-64 shrink-0">
+          <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-4 flex items-center justify-between lg:justify-start lg:gap-4">
+            <div class="w-11 h-11 rounded-xl bg-gold/20 border border-gold/40 flex items-center justify-center text-gold-light shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+              </svg>
+            </div>
+            <div>
+              <div class="text-xs uppercase tracking-wider text-emerald-200/80 font-medium">Deklaracji</div>
+              <div id="statDeclarations" class="text-2xl sm:text-3xl font-bold text-white leading-none mt-1">0</div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-4 flex items-center justify-between lg:justify-start lg:gap-4">
+            <div class="w-11 h-11 rounded-xl bg-emerald-400/20 border border-emerald-300/30 flex items-center justify-center text-emerald-200 shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
+            <div>
+              <div class="text-xs uppercase tracking-wider text-emerald-200/80 font-medium">Osób zapisanych</div>
+              <div id="statPeople" class="text-2xl sm:text-3xl font-bold text-white leading-none mt-1">0</div>
+            </div>
+          </div>
+
+          <div class="col-span-2 sm:col-span-1 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-4 flex items-center justify-between lg:justify-start lg:gap-4">
+            <div class="w-11 h-11 rounded-xl bg-cranberry/30 border border-red-300/30 flex items-center justify-center text-red-100 shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+              </svg>
+            </div>
+            <div>
+              <div class="text-xs uppercase tracking-wider text-emerald-200/80 font-medium">Pomysłów wolnych</div>
+              <div id="statAvailableIdeas" class="text-2xl sm:text-3xl font-bold text-white leading-none mt-1">20</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- GŁÓWNA ZAWARTOŚĆ -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+
+    <!-- BANER STATUSU POŁĄCZENIA -->
+    <div id="connectionStatus" class="hidden rounded-xl border border-amber-300 bg-amber-50 text-amber-900 px-4 py-3 text-sm flex items-center gap-3">
+      <svg class="w-5 h-5 shrink-0 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      </svg>
+      <span id="connectionStatusText">Łączenie z bazą danych...</span>
+    </div>
+
+    <!-- SIATKA: FORMULARZ + POMYSŁY DO WZIĘCIA -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+      <!-- FORMULARZ ZAPISU -->
+      <section id="formSection" class="lg:col-span-5 glass-card rounded-2xl p-5 sm:p-7">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-10 h-10 rounded-xl bg-forest text-gold-light flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-forest">Zadeklaruj, co przyniesiesz</h2>
+            <p class="text-xs sm:text-sm text-gray-500">Nie wymaga logowania – wystarczy wpisać i zapisać.</p>
+          </div>
+        </div>
+
+        <form id="declarationForm" class="space-y-4">
+          <div>
+            <label for="personInput" class="block text-sm font-semibold text-gray-700 mb-1.5">
+              Twoje imię i nazwisko <span class="text-cranberry">*</span>
+            </label>
+            <input
+              type="text"
+              id="personInput"
+              required
+              placeholder="np. Jan Kowalski"
+              autocomplete="name"
+              class="w-full px-4 py-3 rounded-xl border border-gray-300 bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gold focus:border-gold transition text-base"
+            />
+          </div>
+
+          <div>
+            <label for="dishInput" class="block text-sm font-semibold text-gray-700 mb-1.5">
+              Co przyniesiesz (potrawa / produkt) <span class="text-cranberry">*</span>
+            </label>
+            <input
+              type="text"
+              id="dishInput"
+              required
+              list="dishSuggestions"
+              placeholder="Wpisz własną nazwę lub wybierz z listy"
+              class="w-full px-4 py-3 rounded-xl border border-gray-300 bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gold focus:border-gold transition text-base"
+            />
+            <datalist id="dishSuggestions"></datalist>
+            <p class="mt-1 text-xs text-gray-500">Możesz też kliknąć dowolny kafelek w sekcji „Pomysły do wzięcia”.</p>
+          </div>
+
+          <div>
+            <label for="noteInput" class="block text-sm font-semibold text-gray-700 mb-1.5">
+              Notatka <span class="font-normal text-gray-400">(opcjonalnie)</span>
+            </label>
+            <textarea
+              id="noteInput"
+              rows="2"
+              placeholder="np. domowe, duża blacha, 2 litry, bez orzechów..."
+              class="w-full px-4 py-3 rounded-xl border border-gray-300 bg-white text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gold focus:border-gold transition text-base resize-none"
+            ></textarea>
+          </div>
+
+          <button
+            type="submit"
+            id="submitBtn"
+            class="w-full py-3.5 px-5 rounded-xl bg-forest hover:bg-forest-light text-white font-semibold text-base shadow-md hover:shadow-lg transition active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            <svg class="w-5 h-5 text-gold-light" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span id="submitBtnText">Zapisz moją deklarację</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- POMYSŁY DO WZIĘCIA -->
+      <section class="lg:col-span-7 glass-card rounded-2xl p-5 sm:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gold-soft border border-gold/40 text-forest flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5 text-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+              </svg>
+            </div>
+            <div>
+              <h2 class="font-serif text-xl sm:text-2xl font-bold text-forest">Pomysły do wzięcia</h2>
+              <p class="text-xs sm:text-sm text-gray-500">Kliknij propozycję, aby szybko uzupełnić formularz.</p>
+            </div>
+          </div>
+
+          <!-- Legenda -->
+          <div class="flex items-center gap-3 text-xs text-gray-600 mt-1 sm:mt-0">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-forest"></span> Dostępny
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-gray-300"></span> Zadeklarowany
+            </span>
+          </div>
+        </div>
+
+        <div id="ideasContainer" class="flex flex-wrap gap-2.5">
+          <!-- Kafelki renderowane dynamicznie -->
+        </div>
+      </section>
+    </div>
+
+    <!-- AKTUALNA LISTA ZAPISÓW -->
+    <section class="glass-card rounded-2xl p-5 sm:p-7">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-cranberry-soft border border-cranberry/20 text-cranberry flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="font-serif text-xl sm:text-2xl font-bold text-forest">Aktualna lista zapisów</h2>
+            <p class="text-xs sm:text-sm text-gray-500">Widok na żywo – wszystkie zmiany zapisują się od razu.</p>
+          </div>
+        </div>
+
+        <!-- Wyszukiwarka -->
+        <div class="relative w-full md:w-80">
+          <svg class="w-5 h-5 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Szukaj potrawy lub osoby..."
+            class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-gray-300 bg-white text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gold focus:border-gold transition"
+          />
+        </div>
+      </div>
+
+      <!-- Stan ładowania -->
+      <div id="loadingState" class="py-12 text-center text-gray-500">
+        <div class="inline-block w-8 h-8 border-4 border-forest/20 border-t-forest rounded-full animate-spin mb-3"></div>
+        <p class="text-sm font-medium">Ładowanie listy zapisów...</p>
+      </div>
+
+      <!-- Stan pusty -->
+      <div id="emptyState" class="hidden py-12 text-center text-gray-500">
+        <svg class="w-12 h-12 mx-auto text-gray-300 mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <p class="font-medium text-gray-700" id="emptyStateTitle">Brak wpisów na liście.</p>
+        <p class="text-sm mt-1">Bądź pierwszą osobą, która zadeklaruje potrawę!</p>
+      </div>
+
+      <!-- Tabela na desktop (md+) -->
+      <div id="desktopTableWrapper" class="hidden md:block overflow-x-auto rounded-xl border border-gray-200">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-cream-dark text-forest text-xs uppercase tracking-wider font-semibold border-b border-gray-200">
+              <th class="py-3.5 px-4 w-12 text-center">#</th>
+              <th class="py-3.5 px-4">Potrawa / Produkt</th>
+              <th class="py-3.5 px-4">Osoba odpowiedzialna</th>
+              <th class="py-3.5 px-4">Uwaga / Notatka</th>
+              <th class="py-3.5 px-4 text-right w-36">Akcje</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody" class="divide-y divide-gray-100 bg-white text-sm"></tbody>
+        </table>
+      </div>
+
+      <!-- Karty na mobile (< md) -->
+      <div id="mobileCardsWrapper" class="md:hidden space-y-3"></div>
+    </section>
+  </main>
+
+  <!-- STOPKA -->
+  <footer class="mt-auto border-t border-gold/20 bg-cream-dark/70 py-6 text-center text-xs sm:text-sm text-gray-500">
+    <div class="max-w-6xl mx-auto px-4">
+      <p class="font-medium text-forest">Wigilia wspólnotowa &bull; 21 grudnia 2026 r.</p>
+      <p class="mt-1">Wspólna lista tworzona na żywo. Udostępnij link pozostałym uczestnikom.</p>
+    </div>
+  </footer>
+
+  <!-- MODAL EDYCJI -->
+  <div id="editModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl shadow-2xl border border-gold/30 w-full max-w-md p-6 relative">
+      <h3 class="font-serif text-xl font-bold text-forest mb-1">Edytuj deklarację</h3>
+      <p class="text-xs text-gray-500 mb-5">Zmiany będą od razu widoczne dla wszystkich.</p>
+
+      <form id="editForm" class="space-y-4">
+        <input type="hidden" id="editId" />
+        <div>
+          <label for="editPerson" class="block text-sm font-semibold text-gray-700 mb-1">Osoba odpowiedzialna</label>
+          <input type="text" id="editPerson" required class="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-gold focus:border-gold text-sm" />
+        </div>
+        <div>
+          <label for="editDish" class="block text-sm font-semibold text-gray-700 mb-1">Potrawa / Produkt</label>
+          <input type="text" id="editDish" required list="dishSuggestions" class="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-gold focus:border-gold text-sm" />
+        </div>
+        <div>
+          <label for="editNote" class="block text-sm font-semibold text-gray-700 mb-1">Notatka (opcjonalnie)</label>
+          <textarea id="editNote" rows="2" class="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-gold focus:border-gold text-sm resize-none"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" id="cancelEditBtn" class="px-4 py-2.5 rounded-xl border border-gray-300 text-gray-700 font-medium text-sm hover:bg-gray-50 transition">Anuluj</button>
+          <button type="submit" id="saveEditBtn" class="px-5 py-2.5 rounded-xl bg-forest hover:bg-forest-light text-white font-semibold text-sm transition">Zapisz zmiany</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL POTWIERDZENIA USUNIĘCIA -->
+  <div id="deleteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl shadow-2xl border border-red-200 w-full max-w-sm p-6 text-center">
+      <div class="w-12 h-12 rounded-full bg-cranberry-soft text-cranberry mx-auto flex items-center justify-center mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </svg>
+      </div>
+      <h3 class="font-serif text-xl font-bold text-gray-900">Usunąć tę deklarację?</h3>
+      <p id="deleteSummary" class="text-sm text-gray-600 mt-2"></p>
+      <div class="flex items-center justify-center gap-3 mt-6">
+        <button type="button" id="cancelDeleteBtn" class="flex-1 px-4 py-2.5 rounded-xl border border-gray-300 text-gray-700 font-medium text-sm hover:bg-gray-50 transition">Anuluj</button>
+        <button type="button" id="confirmDeleteBtn" class="flex-1 px-4 py-2.5 rounded-xl bg-cranberry hover:bg-cranberry-light text-white font-semibold text-sm transition">Usuń</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-xl bg-forest-dark text-white text-sm font-medium shadow-xl border border-gold/40 flex items-center gap-2.5 toast-enter max-w-[90vw]">
+    <svg class="w-4 h-4 text-gold-light shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toastMessage">Gotowe!</span>
+  </div>
+
+  <!-- LOGIKA APLIKACJI + FIREBASE -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      doc,
+      onSnapshot,
+      getDocs,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Lista pomysłów z arkusza Excel Wigilia_wspolnotowa_40_osob.xlsx
+    const IDEAS = [
+      { label: "Barszcz czerwony czysty", keywords: ["barszcz"] },
+      { label: "Paszteciki z kapustą i grzybami", keywords: ["pasztecik"] },
+      { label: "Kruche pierożki pieczone (np. z grzybami)", keywords: ["pierożk", "pierozk"] },
+      { label: "Ryba po grecku", keywords: ["ryba po grecku", "ryb"] },
+      { label: "Sałatka jarzynowa", keywords: ["jarzynow"] },
+      { label: "Sałatka makaronowa lub warstwowa", keywords: ["makaronow", "warstwow", "gyros"] },
+      { label: "Sałatka z serem feta, żurawiną i orzechami", keywords: ["feta", "żurawin", "zurawin"] },
+      { label: "Jajka faszerowane (np. pastą pieczarkową)", keywords: ["jajk"] },
+      { label: "Tartaletki lub krakersy z pastami", keywords: ["tartaletk", "krakers"] },
+      { label: "Pieczywo (chleb pokrojony + bułeczki)", keywords: ["pieczyw", "chleb", "bułeczk", "buleczk"] },
+      { label: "Sernik", keywords: ["sernik"] },
+      { label: "Makowiec", keywords: ["makowiec", "makowc"] },
+      { label: "Piernik", keywords: ["piernik"] },
+      { label: "Szarlotka lub inne ciasto", keywords: ["szarlotk", "ciasto"] },
+      { label: "Kutia lub kluski z makiem", keywords: ["kutia", "kluski z makiem"] },
+      { label: "Owoce (mandarynki 5 kg, jabłka, banany)", keywords: ["owoc", "mandarynk", "jabłk", "jablk", "banan"] },
+      { label: "Pierniczki, bakalie i orzechy", keywords: ["pierniczk", "bakali", "orzech"] },
+      { label: "Kompot z suszu", keywords: ["kompot"] },
+      { label: "Woda niegazowana i gazowana", keywords: ["woda"] },
+      { label: "Soki owocowe (jabłkowy, pomarańczowy)", keywords: ["sok"] }
+    ];
+
+    // Dane początkowe (z arkusza Excel)
+    const INITIAL_ENTRIES = [
+      { dish: "Sernik, makowiec etc.", person: "Jakub Stasiak", note: "" },
+      { dish: "Sałatka z serem feta, żurawiną i orzechami", person: "Paulina Wojciechowska", note: "" },
+      { dish: "Owoce, sałatka gyros, lub ciasto", person: "Paula", note: "" }
+    ];
+
+    // Elementy DOM
+    const declarationForm = document.getElementById("declarationForm");
+    const personInput = document.getElementById("personInput");
+    const dishInput = document.getElementById("dishInput");
+    const noteInput = document.getElementById("noteInput");
+    const submitBtn = document.getElementById("submitBtn");
+    const submitBtnText = document.getElementById("submitBtnText");
+    const dishSuggestions = document.getElementById("dishSuggestions");
+    const ideasContainer = document.getElementById("ideasContainer");
+    const searchInput = document.getElementById("searchInput");
+    const tableBody = document.getElementById("tableBody");
+    const desktopTableWrapper = document.getElementById("desktopTableWrapper");
+    const mobileCardsWrapper = document.getElementById("mobileCardsWrapper");
+    const loadingState = document.getElementById("loadingState");
+    const emptyState = document.getElementById("emptyState");
+    const emptyStateTitle = document.getElementById("emptyStateTitle");
+    const statDeclarations = document.getElementById("statDeclarations");
+    const statPeople = document.getElementById("statPeople");
+    const statAvailableIdeas = document.getElementById("statAvailableIdeas");
+    const copyLinkBtn = document.getElementById("copyLinkBtn");
+    const exportCsvBtn = document.getElementById("exportCsvBtn");
+    const connectionStatus = document.getElementById("connectionStatus");
+    const connectionStatusText = document.getElementById("connectionStatusText");
+
+    // Modale
+    const editModal = document.getElementById("editModal");
+    const editForm = document.getElementById("editForm");
+    const editId = document.getElementById("editId");
+    const editPerson = document.getElementById("editPerson");
+    const editDish = document.getElementById("editDish");
+    const editNote = document.getElementById("editNote");
+    const cancelEditBtn = document.getElementById("cancelEditBtn");
+    const deleteModal = document.getElementById("deleteModal");
+    const deleteSummary = document.getElementById("deleteSummary");
+    const cancelDeleteBtn = document.getElementById("cancelDeleteBtn");
+    const confirmDeleteBtn = document.getElementById("confirmDeleteBtn");
+    const toastEl = document.getElementById("toast");
+    const toastMessage = document.getElementById("toastMessage");
+
+    // Stan aplikacji
+    let entries = [];
+    let deleteTargetId = null;
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let collectionRef = null;
+    let useLocalFallback = false;
+    let toastTimer = null;
+
+    // Uzupełnienie datalisty podpowiedzi
+    function populateDatalist() {
+      dishSuggestions.innerHTML = IDEAS.map(idea => `<option value="${escapeHtml(idea.label)}"></option>`).join("");
+    }
+
+    // Bezpieczne escapowanie HTML
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Powiadomienie toast
+    function showToast(message) {
+      toastMessage.textContent = message;
+      toastEl.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add("hidden");
+      }, 3000);
+    }
+
+    // Sprawdzenie czy pomysł jest już zadeklarowany na liście
+    function isIdeaClaimed(idea) {
+      const lowerLabel = idea.label.toLowerCase();
+      return entries.some(entry => {
+        const dishLower = (entry.dish || "").toLowerCase();
+        if (dishLower === lowerLabel) return true;
+        return idea.keywords.some(kw => dishLower.includes(kw.toLowerCase()));
+      });
+    }
+
+    // Aktualizacja statystyk
+    function updateStats() {
+      statDeclarations.textContent = entries.length;
+      const uniquePeople = new Set(
+        entries.map(e => (e.person || "").trim().toLowerCase()).filter(Boolean)
+      );
+      statPeople.textContent = uniquePeople.size;
+      const availableCount = IDEAS.filter(idea => !isIdeaClaimed(idea)).length;
+      statAvailableIdeas.textContent = availableCount;
+    }
+
+    // Renderowanie chipów "Pomysły do wzięcia"
+    function renderIdeas() {
+      ideasContainer.innerHTML = "";
+      IDEAS.forEach(idea => {
+        const claimed = isIdeaClaimed(idea);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = claimed
+          ? "group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-left text-xs sm:text-sm border border-gray-200 bg-gray-50 text-gray-500 hover:bg-gray-100 transition cursor-pointer"
+          : "group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-left text-xs sm:text-sm border border-forest/20 bg-white text-forest font-medium shadow-xs hover:bg-forest hover:text-white hover:border-forest transition active:scale-[0.98] cursor-pointer";
+
+        if (claimed) {
+          btn.innerHTML = `
+            <span class="w-2 h-2 rounded-full bg-gray-300 shrink-0"></span>
+            <span class="line-through decoration-gray-400">${escapeHtml(idea.label)}</span>
+            <span class="ml-1 px-1.5 py-0.5 rounded-md bg-gray-200/80 text-[10px] font-semibold text-gray-600 whitespace-nowrap">Ktoś już zadeklarował</span>
+          `;
+        } else {
+          btn.innerHTML = `
+            <span class="w-2 h-2 rounded-full bg-forest group-hover:bg-gold-light shrink-0 transition"></span>
+            <span>${escapeHtml(idea.label)}</span>
+          `;
+        }
+
+        btn.addEventListener("click", () => {
+          dishInput.value = idea.label;
+          document.getElementById("formSection").scrollIntoView({ behavior: "smooth", block: "start" });
+          setTimeout(() => {
+            if (!personInput.value.trim()) {
+              personInput.focus();
+            } else {
+              noteInput.focus();
+            }
+          }, 350);
+          showToast(claimed ? "Uwaga: ktoś już zadeklarował tę pozycję, ale możesz też ją dodać." : "Wybrano pomysł! Wpisz swoje imię i nazwisko.");
+        });
+
+        ideasContainer.appendChild(btn);
+      });
+    }
+
+    // Renderowanie tabeli (PC) i kart (mobile)
+    function renderList() {
+      loadingState.classList.add("hidden");
+      const query = searchInput.value.trim().toLowerCase();
+      const filtered = entries.filter(item => {
+        if (!query) return true;
+        return (
+          (item.dish || "").toLowerCase().includes(query) ||
+          (item.person || "").toLowerCase().includes(query) ||
+          (item.note || "").toLowerCase().includes(query)
+        );
+      });
+
+      if (filtered.length === 0) {
+        emptyState.classList.remove("hidden");
+        emptyStateTitle.textContent = query ? "Brak wyników dla podanego wyszukiwania." : "Brak wpisów na liście.";
+        tableBody.innerHTML = "";
+        mobileCardsWrapper.innerHTML = "";
+        desktopTableWrapper.classList.add("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      desktopTableWrapper.classList.remove("hidden");
+
+      // Wiersze tabeli (PC)
+      tableBody.innerHTML = filtered.map((item, idx) => `
+        <tr class="hover:bg-cream/60 transition">
+          <td class="py-3.5 px-4 text-center text-gray-400 font-medium">${idx + 1}</td>
+          <td class="py-3.5 px-4 font-semibold text-forest-dark">${escapeHtml(item.dish)}</td>
+          <td class="py-3.5 px-4 text-gray-800">
+            <span class="inline-flex items-center gap-2">
+              <span class="w-7 h-7 rounded-full bg-gold-soft border border-gold/40 text-forest text-xs font-bold flex items-center justify-center shrink-0">
+                ${escapeHtml((item.person || "?").trim().charAt(0).toUpperCase())}
+              </span>
+              ${escapeHtml(item.person)}
+            </span>
+          </td>
+          <td class="py-3.5 px-4 text-gray-600 text-sm">${item.note ? escapeHtml(item.note) : '<span class="text-gray-300">—</span>'}</td>
+          <td class="py-3.5 px-4 text-right whitespace-nowrap">
+            <button type="button" data-action="edit" data-id="${escapeHtml(item.id)}"
+              class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-medium text-forest hover:bg-forest/10 transition mr-1" title="Edytuj">
+              Edytuj
+            </button>
+            <button type="button" data-action="delete" data-id="${escapeHtml(item.id)}"
+              class="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-medium text-cranberry hover:bg-cranberry/10 transition" title="Usuń">
+              Usuń
+            </button>
+          </td>
+        </tr>
+      `).join("");
+
+      // Karty (mobile)
+      mobileCardsWrapper.innerHTML = filtered.map((item, idx) => `
+        <article class="rounded-xl border border-gray-200 bg-white p-4 shadow-xs">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-gold uppercase tracking-wider mb-0.5">#${idx + 1}</div>
+              <h3 class="font-semibold text-forest-dark text-base leading-snug break-words">${escapeHtml(item.dish)}</h3>
+            </div>
+          </div>
+          <div class="mt-3 flex items-center gap-2 text-sm text-gray-800">
+            <span class="w-6 h-6 rounded-full bg-gold-soft border border-gold/40 text-forest text-xs font-bold flex items-center justify-center shrink-0">
+              ${escapeHtml((item.person || "?").trim().charAt(0).toUpperCase())}
+            </span>
+            <span class="font-medium">${escapeHtml(item.person)}</span>
+          </div>
+          ${item.note ? `<p class="mt-2 text-xs text-gray-600 bg-cream rounded-lg px-3 py-2 border border-gray-100">${escapeHtml(item.note)}</p>` : ""}
+          <div class="mt-3 pt-3 border-t border-gray-100 flex items-center justify-end gap-2">
+            <button type="button" data-action="edit" data-id="${escapeHtml(item.id)}"
+              class="px-3.5 py-2 rounded-lg text-xs font-semibold text-forest bg-forest/5 hover:bg-forest/10 transition">
+              Edytuj
+            </button>
+            <button type="button" data-action="delete" data-id="${escapeHtml(item.id)}"
+              class="px-3.5 py-2 rounded-lg text-xs font-semibold text-cranberry bg-cranberry-soft hover:bg-red-100 transition">
+              Usuń
+            </button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderAll() {
+      updateStats();
+      renderIdeas();
+      renderList();
+    }
+
+    // Obsługa kliknięć Edytuj / Usuń
+    function handleListClick(e) {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+      const item = entries.find(x => x.id === id);
+      if (!item) return;
+
+      if (action === "edit") {
+        editId.value = item.id;
+        editPerson.value = item.person || "";
+        editDish.value = item.dish || "";
+        editNote.value = item.note || "";
+        editModal.classList.remove("hidden");
+      } else if (action === "delete") {
+        deleteTargetId = item.id;
+        deleteSummary.textContent = `${item.person} – „${item.dish}”`;
+        deleteModal.classList.remove("hidden");
+      }
+    }
+
+    tableBody.addEventListener("click", handleListClick);
+    mobileCardsWrapper.addEventListener("click", handleListClick);
+
+    // Zamykanie modali
+    cancelEditBtn.addEventListener("click", () => editModal.classList.add("hidden"));
+    cancelDeleteBtn.addEventListener("click", () => {
+      deleteTargetId = null;
+      deleteModal.classList.add("hidden");
+    });
+
+    // Zapisanie edycji
+    editForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = editId.value;
+      const updated = {
+        person: editPerson.value.trim(),
+        dish: editDish.value.trim(),
+        note: editNote.value.trim()
+      };
+      if (!updated.person || !updated.dish) return;
+
+      try {
+        if (useLocalFallback) {
+          entries = entries.map(item => item.id === id ? { ...item, ...updated } : item);
+          renderAll();
+        } else if (currentUser && db) {
+          const docRef = doc(collectionRef, id);
+          await updateDoc(docRef, updated);
+        }
+        editModal.classList.add("hidden");
+        showToast("Zaktualizowano deklarację.");
+      } catch (err) {
+        console.error("Błąd podczas edycji:", err);
+        showToast("Nie udało się zapisać zmian.");
+      }
+    });
+
+    // Potwierdzenie usunięcia
+    confirmDeleteBtn.addEventListener("click", async () => {
+      if (!deleteTargetId) return;
+      const id = deleteTargetId;
+      try {
+        if (useLocalFallback) {
+          entries = entries.filter(item => item.id !== id);
+          renderAll();
+        } else if (currentUser && db) {
+          await deleteDoc(doc(collectionRef, id));
+        }
+        deleteModal.classList.add("hidden");
+        deleteTargetId = null;
+        showToast("Usunięto deklarację.");
+      } catch (err) {
+        console.error("Błąd podczas usuwania:", err);
+        showToast("Nie udało się usunąć wpisu.");
+      }
+    });
+
+    // Dodawanie nowej deklaracji
+    declarationForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const person = personInput.value.trim();
+      const dish = dishInput.value.trim();
+      const note = noteInput.value.trim();
+      if (!person || !dish) return;
+
+      submitBtn.disabled = true;
+      submitBtnText.textContent = "Zapisywanie...";
+
+      try {
+        const newItem = {
+          person,
+          dish,
+          note,
+          createdAtMs: Date.now()
+        };
+
+        if (useLocalFallback) {
+          entries.push({ id: crypto.randomUUID(), ...newItem });
+          renderAll();
+        } else if (currentUser && collectionRef) {
+          await addDoc(collectionRef, {
+            ...newItem,
+            createdAt: serverTimestamp()
+          });
+        }
+
+        declarationForm.reset();
+        showToast("Dziękujemy! Twoja deklaracja została zapisana.");
+      } catch (err) {
+        console.error("Błąd podczas zapisu:", err);
+        showToast("Wystąpił błąd podczas zapisu. Spróbuj ponownie.");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtnText.textContent = "Zapisz moją deklarację";
+      }
+    });
+
+    // Wyszukiwanie na żywo
+    searchInput.addEventListener("input", renderList);
+
+    // Kopiowanie linku (zgodne z iFrame)
+    copyLinkBtn.addEventListener("click", () => {
+      const url = window.location.href;
+      const tempInput = document.createElement("textarea");
+      tempInput.value = url;
+      tempInput.style.position = "fixed";
+      tempInput.style.opacity = "0";
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand("copy");
+        showToast("Skopiowano link do schowka!");
+      } catch {
+        showToast("Skopiuj link ręcznie z paska przeglądarki.");
+      }
+      document.body.removeChild(tempInput);
+    });
+
+    // Eksport do CSV (UTF-8 BOM dla Excela)
+    exportCsvBtn.addEventListener("click", () => {
+      if (entries.length === 0) {
+        showToast("Brak wpisów do wyeksportowania.");
+        return;
+      }
+      const csvEscape = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+      const header = ["Lp.", "Potrawa / Produkt", "Osoba odpowiedzialna", "Notatka"];
+      const rows = entries.map((item, i) => [
+        i + 1,
+        csvEscape(item.dish),
+        csvEscape(item.person),
+        csvEscape(item.note || "")
+      ].join(";"));
+
+      const csvContent = "\uFEFF" + [header.join(";"), ...rows].join("\r\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Wigilia_wspolnotowa_2026_lista.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Pobrano plik CSV dla Excela.");
+    });
+
+    // Inicjalizacja Firebase i danych początkowych
+    async function initApp() {
+      populateDatalist();
+
+      try {
+        const hasConfig = typeof __firebase_config !== "undefined" && __firebase_config;
+        if (!hasConfig) {
+          throw new Error("Brak konfiguracji Firebase w środowisku lokalnym.");
+        }
+
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const appId = typeof __app_id !== "undefined" ? __app_id : "wigilia-wspolnotowa-2026";
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // Logowanie anonimowe lub tokenem (wymagane przed zapytaniami)
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        if (!currentUser) throw new Error("Nie udało się uwierzytelnić.");
+
+        // Publiczna kolekcja zgodnie z wymogiem ścieżki
+        collectionRef = collection(db, "artifacts", appId, "public", "data", "wigilia_declarations");
+
+        // Wstępne zasilenie bazy danymi z Excela, jeśli jest pusta
+        const initialSnap = await getDocs(collectionRef);
+        if (initialSnap.empty) {
+          for (let i = 0; i < INITIAL_ENTRIES.length; i++) {
+            await addDoc(collectionRef, {
+              ...INITIAL_ENTRIES[i],
+              createdAtMs: Date.now() + i,
+              createdAt: serverTimestamp()
+            });
+          }
+        }
+
+        // Nasłuchiwanie w czasie rzeczywistym (bez złożonych zapytań)
+        onSnapshot(
+          collectionRef,
+          (snapshot) => {
+            const list = [];
+            snapshot.forEach(docSnap => {
+              list.push({ id: docSnap.id, ...docSnap.data() });
+            });
+            // Sortowanie po dacie dodania w pamięci JS
+            list.sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
+            entries = list;
+            renderAll();
+          },
+          (error) => {
+            console.error("Błąd onSnapshot:", error);
+            connectionStatus.classList.remove("hidden");
+            connectionStatusText.textContent = "Problem z synchronizacją na żywo. Odśwież stronę.";
+          }
+        );
+      } catch (err) {
+        console.warn("Przełączono na tryb lokalny (brak konfiguracji Firebase):", err);
+        useLocalFallback = true;
+        entries = INITIAL_ENTRIES.map((item, idx) => ({
+          id: `seed-${idx + 1}`,
+          ...item,
+          createdAtMs: Date.now() + idx
+        }));
+        connectionStatus.classList.remove("hidden");
+        connectionStatusText.textContent = "Tryb podglądu lokalnego – po wdrożeniu w środowisku z bazą danych lista będzie współdzielona na żywo.";
+        renderAll();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
